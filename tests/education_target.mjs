@@ -1,0 +1,21 @@
+// Isolated fixture HTTP host around the unmodified source app's actual service.
+import {createServer} from 'node:http';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdir} from 'node:fs/promises';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+const [root,runtime]=process.argv.slice(2),token=process.env.EDUCATION_FIXTURE_TOKEN;
+if(!token||!runtime.includes('tests')||!runtime.includes('education-live-'))throw Error('ISOLATED_FIXTURE_REQUIRED');
+await mkdir(runtime,{recursive:false});
+const {createHskExamService}=await import(pathToFileURL(root+'/server/hsk-exam-service.mjs'));
+const db=new DatabaseSync(path.join(runtime,'hsk-content.sqlite'));
+db.exec(`PRAGMA journal_mode=PERSIST; PRAGMA foreign_keys=ON;
+CREATE TABLE content(id TEXT NOT NULL,revision INTEGER NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(id,revision));
+CREATE TABLE content_reviews(id INTEGER PRIMARY KEY,entity_id TEXT NOT NULL,revision INTEGER NOT NULL,stage TEXT NOT NULL,reviewer TEXT NOT NULL,comment TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE TABLE audit_details(id INTEGER PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,entity_id TEXT,revision INTEGER,before_json TEXT,after_json TEXT,created_at TEXT NOT NULL);`);
+const addRecord=(kind,payload)=>{const old=db.prepare('SELECT MAX(revision) r FROM content WHERE id=?').get(payload.id),revision=(old.r??0)+1,at=new Date().toISOString(),record={...payload,revision,reviewStatus:'NEEDS_REVIEW'};db.prepare('INSERT INTO content VALUES(?,?,?,?,?,?,?)').run(payload.id,revision,kind,'NEEDS_REVIEW',JSON.stringify(record),at,at);return record;};
+const authorized=req=>req.headers.authorization==='Bearer '+token;
+const service=await createHskExamService({db,root,runtime,addRecord,authorized,seed:false});
+const server=createServer(async(req,res)=>{const send=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(value));};try{const url=new URL(req.url,'http://127.0.0.1');const body=async()=>{let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>4_000_000)throw Error('BODY_LIMIT');}return JSON.parse(raw);};if(!await service.handle({url,req,res,send,body}))send(404,{error:'NOT_FOUND'});}catch(error){send(error.status??500,{error:error.message});}});
+server.listen(0,'127.0.0.1',()=>console.log(JSON.stringify({port:server.address().port,pid:process.pid,fixture:true,seed:false})));
+process.on('SIGTERM',()=>{server.close(()=>{db.close();process.exit(0);});});
