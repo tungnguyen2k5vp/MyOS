@@ -9,6 +9,8 @@ backups/
 fixtures/
 artifacts/
 tests/artifacts/
+output/
+outputs/
 node_modules/
 .venv/
 venv/
