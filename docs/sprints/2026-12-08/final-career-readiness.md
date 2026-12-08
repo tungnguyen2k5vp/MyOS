@@ -1,0 +1,9 @@
+﻿# Career public integration readiness
+
+Added source `D:/ReactJS/VietCareer AI/product/src/app/api/integrations/tungos/readiness/route.ts`; SHA256 `646f1c919e99d9f19d14fc1e848877578d3a977b67d7360988156823ef56122d`. It reuses the existing PostgreSQL pool and performs only SELECT 1. Public GET returns protocol/version/capability metadata and `database.ready`; errors return false without owner data, credentials, connection strings or exception details. Response is explicitly no-store and dynamic. Existing owner-scoped grants and authorization paths remain unchanged.
+
+Advertised capabilities exactly match the four existing source grants. Search has no advanced filters or pagination. `notes.read`, `manual_summary.read`, `interview.history.read` and `interview.answers.read` are explicitly unsupported; no new capability, migration, user-note/CV mirror or write path was added.
+
+Source checks PASS: `node --import tsx --test tests/tungos-readiness.test.ts` (1 passed, 0 failed); `node node_modules/typescript/bin/tsc --noEmit --incremental false` (exit0, no emitted build cache). The test covers exact SELECT1, supported-capability parity, public metadata, ready/failed database states and no leaked private error/owner. Initial typecheck caught a pg QueryConfig excess-property mismatch for a per-query timeout; implementation now uses the existing pool's configured timeouts, and final check passes.
+
+The verified Next test profile pins the new route and uses a fresh runtime copy. The app returned HTTP 200 with `database.ready=true`, the four capabilities, and the documented unsupported capabilities. The same run confirmed `/api/health/ready` after a heartbeat from the real worker. [HTTP evidence](../../../tests/artifacts/final-build-orchestrator/career-worker-check-d4b6ffe8e198410c92e1e169c0541326/public-readiness.json) · [Git baseline](../../../../_tungos_audit-20261208/career-readiness-baseline-39ae592772ff4020806329efef676911.json).

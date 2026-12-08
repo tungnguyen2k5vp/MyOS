@@ -1,0 +1,28 @@
+# Cải tiến và giới hạn bằng chứng
+
+| Module | Trước | Thay đổi | Bằng chứng sau | Giới hạn |
+|---|---|---|---|---|
+| Knowledge lexical search | Search.Find có lexical engine nhưng chỉ gọi trong chat; Chat.Begin chặn nếu thiếu chat model; UI tìm theo tên | GET /api/knowledge/search; ValidateQuery/Lexical; Find useEmbeddings=false; RequireAuthorization, owner+active versions; locators + exact original URL | PASSED SDK10.0.102 isolated build 0 warning/error và runnable boundary check; backup exact bytes trước sửa | HTTP/SQL/source opening/UI NOT_RUN; không gọi P3 hoàn tất; semantic entailment/citation AI không được test này chứng minh |
+| TungOS registry | Workspace nhiều app riêng; không có core registry trung tâm phù hợp đã chứng minh | Core stdlib/SQLite mới; bounded discovery, uuid5 checkout path, giữ missing project, timezone settings, deep-link config, source-context metadata only | FOUND đọc code core.py; kiểm thực thi do điều phối cập nhật docs/STATUS.md | Không suy ready từ manifests; không merge DB/identity, không tự áp adapter; runtime/restart/UI chưa do agent hợp nhất chạy |
+| TungOS runner | Script app chưa được review đồng loạt, không được phép chạy tùy ý | 3 recipe cố định git.status/git.check/manifest.check, shell=False, root confinement, process handle ownership, 64KiB log + redaction, timeout/cancel/history | FOUND code runner.py và tests/check_runner.py; bộ check có pass/fail/cancel/timeout/Unicode/log/interruption/external-process protection | File test hiện hữu không phải bằng chứng đã chạy. Chưa hỗ trợ dev server/process tree; Windows Job Object cần trước recipe sinh con. Không auto chạy script repo |
+| Education P4 | Có importer/review/publish thật nhưng chưa chứng minh batch thật có quyền | Fixture mới audit/education-fixture.mjs normalize schema, reject bad answer/NC source, isolated HSK_RUNTIME_DIR, replay + pending review + sample catalog | PASSED theo result.json fixture:32 normalized, before/after32, replay2 lần=true,1 invalid quarantined,32 pending review,3 sample catalog; agent hợp nhất không tự chạy lại | Sample kỹ thuật AI-assisted; không tự review/approve. Catalog sample không chứng minh batch thật đã publish/UI. Không gọi cả Education hoàn tất |
+
+Knowledge: exact commands, response contract và file baselines ở [knowledge-search-change.md](../../../_tungos_audit-20261207/knowledge-search-change.md). Hai file app thay đổi: server/Search.cs và Library.cs. Backup mới dưới audit/backups/knowledge/server; không overwrite bản gốc. Harness audit/checks/knowledge-query/Program.cs kiểm normalize/dedup/default limit/max limit và9 invalid boundary cases, không khởi tạo web entrypoint, DB hay provider. Initial isolated build FAILED CS0579 do relocated obj inclusion; chỉnh command-local DefaultItemExcludes rồi PASSED; không xóa output hay sửa source để né lỗi.
+
+LensHub offline `python -B LensHub/automation/crawl4ai/test_gateway.py` PASSED4 tests (mock DNS/socket) trong audit. Không chứng minh browser egress thực, OCR, DB hay scheduler live. Báo cáo QA cũ chỉ historical evidence.
+
+P4 fixture giữ mọi output (không cleanup): source editorial hsk-mvp-sample.json, SHA256 trong normalized/result metadata, fresh runtime, admin token chỉ môi trường server; không ghi token vào báo cáo. Chưa có source thật đủ quyền được kiểm và chưa có chuyên gia thật duyệt câu. NC-SA là blocker của gate cụ thể commercialAllowed=true; không phải kết luận cấm mọi hình thức dùng cá nhân theo license. Các app EnglishFlow/Expo cần adapter và kiểm UI riêng.
+
+Review bảo mật/data-loss core/runner đã gửi điều phối, không tự sửa: bare `git` executable resolution Windows, external gitdir scope, timeout worker finalization, scanner reparse TOCTOU. Bằng chứng/khắc phục cuối theo STATUS và mã hiện tại; review không phải thông báo rằng đã khai thác. Không thay STATUS/backlog/ADR trong lượt hợp nhất này.
+
+Artifact P4 đã đọc sau khi tạo báo cáo: [result.json](../../../_tungos_audit-20261207/education-fixture-1796655377221/result.json), source SHA256 f34879822594fcd160afd192ceb26c752ab48e1dd128269304775b83bfe89fff.32 câu đã seed lúc startup trên runtime mới nên replay chứng minh idempotency của cùng fixture, chưa chứng minh nhập batch mới chưa seed. Process api39824/ui41776 ghi trong artifact; trạng thái hiện tại/stop ownership theo STATUS điều phối, không suy process còn sống.
+
+## Kiểm chứng tích hợp sau P0
+
+Điều phối đã chạy core: 25 project thật, rescan/restart giữ ID/cấu hình/history; 18 Git state/13 dirty, một task EnglishFlow thật exit0. Runner check đã đạt cả pass/fail/cancel/timeout/external-process, trusted executable, worktree scope và Git filter: driver cấu hình nhưng không dùng không chặn; filter áp dụng vào tracked path bị từ chối trước khi chạy. Core discovery dùng chung guard, không thực thi filter để lấy status.
+
+Radar đã lấy metadata chính thức EnglishFloww với timestamp, 0 stars và growth=null; lịch health chạy thật, tồn tại sau restart, notification chống trùng theo slot; lịch thử đã tắt và giữ lại. Disk chỉ đọc EnglishFlow 26.431 file/~15,1GiB logical, không lỗi/không chạm giới hạn; backup SQLite nhất quán/restore mới đủ bản ghi, không có secret.
+
+HSK sample 12 câu đã mở trong UI nguồn hiện tại trên desktop/mobile tới câu hỏi, audio readyState4/error null; giới hạn fixture/human-review giữ nguyên. Không gọi Education thật hay Career/Knowledge live hoàn tất. Hai process HSK thử đã được dừng đúng ownership, mọi data/cache/output được giữ.
+
+Giao diện core được kiểm 9 route desktop/8 route mobile, không tràn ngang/lỗi JS; lỗi URL không hợp lệ, menu, focus và đăng xuất mobile hoạt động. Detector finding 10px đã sửa11px; metadata contrast đo5,77:1; keyboard tới logout có bằng chứng. Lệnh/report/đường dẫn hiện tại ở [STATUS](../STATUS.md).

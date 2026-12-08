@@ -1,0 +1,15 @@
+# Thiết lập TungOS 1.0 preview
+
+Mở `TungOS.cmd` hoặc `scripts/start.ps1` bằng tài khoản Windows sở hữu thư mục dữ liệu. Launcher mở trình duyệt và kết nối phiên local. Khi mở URL trực tiếp, nhập mã trong `.tungos-data/pairing-secret.txt`. Chạy `python -X utf8 -B scripts/doctor.py` để kiểm tra quyền, runtime và SQLite. Core hoạt động khi chưa có AI key.
+
+1. Ứng dụng: chọn nhóm công việc → Xem profile → Xem kế hoạch khởi động. Kiểm tra runtime, port, dependency và tác động. Chỉ nút khởi động của recipe còn khớp fingerprint mới dùng được. Log và nút dừng áp dụng process TungOS sở hữu. Không Start All.
+2. Knowledge/Career: backup DB và uploads bằng phương thức riêng của app, triển khai phiên bản grant vào môi trường riêng để kiểm tra trước. Knowledge cần IntegrationGrants.cs + migration002 + UI Kết nối; Career cần migration013 + API/UI integrations/tungos. Không chạy migration vào DB cá nhân để thử. Giữ binary/config/version cũ để rollback; rollback source không tự khôi phục DB đã migrate.
+3. Đăng nhập app nguồn → Kết nối TungOS → chọn quyền cần thiết → tạo grant → dán base URL 127.0.0.1 và token vào TungOS. Knowledge tìm kiếm, metadata và mở nguồn là ba quyền riêng. Career tìm kiếm phải kèm quyền domain phù hợp. Dùng Kiểm tra kết nối; token được mã hoá DPAPI, không backup. Revoke ở app nguồn có hiệu lực với lần đọc tiếp theo; restore cần reconnect.
+4. Học liệu: lọc nguồn/đề/phần/lỗi → xem câu, đáp án, quyền → ghi nhận quyết định cá nhân theo hash/version. Có thể xuất phiếu, import kết quả qua preview. 287 câu EnglishFlow cần người có chuyên môn; 100 câu NC giữ cách ly khi thiếu bằng chứng quyền. Kiểm thử phần mềm không thay thế duyệt nội dung.
+5. EnglishFlow. Tải gói đã duyệt, mở IELTS → Gói học liệu trên thiết bị, xem trước, nhập bản lưu rồi kích hoạt. Tiến độ gắn với origin và hồ sơ trình duyệt. Nếu quyết định duyệt đổi, kiểm tra các bản đã tải bằng tay trước khi dùng tiếp.
+6. Interview: cấu hình SQL rõ ràng; startup mặc định không seed/migrate. Bootstrap chỉ dành DB thử có tên/marker được kiểm tra. Không dùng credential hoặc config fixture cho dữ liệu thật.
+7. Automation. Lịch tạo mới qua giao diện và API mặc định tắt. Xem giờ chạy trước khi bật. Khi tắt lịch đang có action, action hiện tại hoàn thành theo ranh giới an toàn. Bộ lập lịch tạm dừng khi khôi phục.
+8. Sao lưu Core gồm metadata, task, productivity, staging và các tệp gói học liệu đã xuất khi chọn kèm. Chạy restore vào thư mục mới. Nếu I/O gián đoạn, giữ thư mục dở dang và chọn đích mới để thử lại. Chỉ mở Hub khi có báo cáo khôi phục hoàn thành. Xem profile ở **Dung lượng** để xác định DB, uploads, CV và tiến độ trình duyệt cần xuất riêng. [Phạm vi Native PostgreSQL](sprints/2026-12-08/final-native-postgres.md)
+9. Dung lượng: inventory và cleanup proposal chỉ cung cấp thông tin. Không có thao tác xoá; giữ artifact incident Knowledge.
+
+Khi port bận, chọn port riêng và giữ process đang sử dụng port. Khi app hoặc grant gặp lỗi, mở module tương ứng để xem trạng thái. Phạm vi preview và các việc còn lại nằm trong báo cáo kiểm toán. [Kiểm toán TungOS 1.0](audit/independent-release-1.0.md)

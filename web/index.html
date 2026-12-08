@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#203b64">
+  <title>TungOS — Không gian làm việc cá nhân</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Đến nội dung</a>
+<div id="login" class="login" hidden>
+  <form id="login-form" class="login-form">
+    <img src="/favicon.svg" width="42" height="42" alt="">
+    <h1>Kết nối TungOS</h1>
+    <p>Chạy <code>scripts/start.ps1</code> để mở phiên trên máy này, hoặc nhập mã trong tệp <code>pairing-secret.txt</code> tại thư mục dữ liệu.</p>
+    <label for="pairing">Mã kết nối local</label>
+    <input id="pairing" type="password" autocomplete="off" required maxlength="128">
+    <button class="primary" type="submit">Kết nối</button>
+    <p id="login-error" class="error" role="alert"></p>
+  </form>
+</div>
+<div id="shell" class="shell" hidden>
+  <aside class="rail">
+    <a class="brand" href="#overview"><img src="/favicon.svg" width="36" height="36" alt=""><span>TungOS<small>Không gian cá nhân</small></span></a>
+    <button id="menu" class="menu secondary" aria-expanded="false" aria-controls="navigation">Điều hướng</button>
+    <nav id="navigation" aria-label="Điều hướng chính">
+      <a href="#overview" data-page="overview"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Tổng quan</a>
+      <a href="#projects" data-page="projects"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v12H3z"/></svg>Dự án</a>
+      <a href="#apps" data-page="apps"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Ứng dụng</a>
+      <a href="#integrations" data-page="integrations"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="m8 9 3-3a4 4 0 0 1 6 6l-3 3 M16 15l-3 3a4 4 0 0 1-6-6l3-3 M9 15l6-6"/></svg>Kết nối</a>
+      <a href="#setup" data-page="setup"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M9 5h12 M9 12h12 M9 19h12 M3 5h1 M3 12h1 M3 19h1"/></svg>Thiết lập</a>
+      <a href="#knowledge" data-page="knowledge"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z M9 11h6 M9 15h6"/></svg>Tài liệu</a>
+      <a href="#education" data-page="education"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z M6 12v6l6 3 6-3v-6"/></svg>Học liệu</a>
+      <a href="#career" data-page="career"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M8 7V4h8v3 M3 7h18v14H3z M3 12h18 M10 12v3h4v-3"/></svg>Nghề nghiệp</a>
+      <a href="#github" data-page="github"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M8 3v5 M8 16v5 M16 3v8 M8 8c0 5 8 0 8 5v3 M5 8h6 M5 16h6 M13 16h6"/></svg>GitHub</a>
+      <a href="#jobs" data-page="jobs"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M9 5h12 M9 12h12 M9 19h12 M3 5h1 M3 12h1 M3 19h1"/></svg>Tác vụ</a>
+      <a href="#developer" data-page="developer"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18"/></svg>Phát triển</a>
+      <a href="#notifications" data-page="notifications"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5z M10 21h4"/></svg>Thông báo</a>
+      <a href="#automation" data-page="automation"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-13h-6z"/></svg>Tự động hóa</a>
+      <a href="#productivity" data-page="productivity"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5"/></svg>Thư viện cá nhân</a>
+      <a href="#disk" data-page="disk"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M3 15h18 M16 17h2"/></svg>Dung lượng</a>
+      <a href="#settings" data-page="settings"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2"/></svg>Cài đặt</a>
+    </nav>
+    <div class="rail-footer"><span class="connection-dot" aria-hidden="true"></span>Phiên trên máy này<button id="logout" class="quiet">Đăng xuất</button></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="page-header"><div><h1 id="page-title">Không gian làm việc</h1><p id="page-description">Dự án và công cụ của bạn, tại một nơi.</p></div><button id="scan" class="primary">Quét workspace</button></header>
+    <form id="global-search-form" class="toolbar global-search" role="search" aria-label="Tìm trong TungOS"><input id="global-query" type="search" required maxlength="200" aria-label="Từ khóa tìm trong TungOS" placeholder="Tìm dự án, ghi chú, repository…"><button class="secondary" type="submit">Tìm</button><label class="search-source"><input id="global-connected" type="checkbox"> Kèm tài liệu đã cấp quyền</label></form>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section id="preview" class="preview" aria-label="Xem trước kết quả quét" hidden></section>
+    <div id="content" aria-busy="false"></div>
+  </main>
+</div>
+</body>
+</html>
