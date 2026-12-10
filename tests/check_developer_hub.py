@@ -45,7 +45,10 @@ repo = hub.operations.radar_add("https://github.com/example/sample")
 repo.update(metadata={"full_name": "example/sample", "stargazers_count": 12, "forks_count": 2, "language": "Python", "license": {"spdx_id": "MIT"}}, checked_at=now(), status="ready")
 hub.registry.save_object("radar", repo)
 hub.operations._github_request = lambda *args: (_ for _ in ()).throw(AssertionError("No remote request allowed"))
-hub.operations._github = hub.operations._github_request
+def github_refresh(repo):
+    assert repo["repo"] == "another-fixture-repository-with-a-long-unbroken-name"
+    return 429, {"retry-after": "120"}, b"{}"
+hub.operations._github = github_refresh
 server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 server.hub = hub
 for service in (server, fixture):

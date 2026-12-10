@@ -325,7 +325,7 @@ const server=createServer(async(req,res)=>{try{const result=await probe.query("S
 """
             return {**metadata, "args": [value["node"], "--input-type=module", "-e", code], "workdir": runtime, "runtime": runtime, "configuration": value, "readiness_path": "/"}
         prefix = "const __careerSpawn=(await import('node:child_process')).spawn;\n"
-        code = prefix + NO_DELETE + career_write_guard(runtime) + "\nconst appDir=" + json.dumps(str(runtime / "application")) + ",runtime=" + json.dumps(str(runtime)) + ",tsc=" + json.dumps(str(Path(value["workspace"]) / "VietCareer AI/product/node_modules/typescript/lib/tsc.js")) + ";\n" + r"""
+        code = prefix + NO_DELETE + career_write_guard(runtime) + "\nconst appDir=" + json.dumps(str(runtime / "application")) + ",tsc=" + json.dumps(str(Path(value["workspace"]) / "VietCareer AI/product/node_modules/typescript/lib/tsc.js")) + ";\n" + r"""
 const path=await import('node:path'),{createRequire}=await import('node:module'),{createServer}=await import('node:http');
 const child=await import('node:child_process'),guardedSpawn=child.default.spawn;
 for(const method of ['exec','execFile','execSync','execFileSync','spawnSync','fork']){const denied=child.default[method];child.default[method]=function(...args){console.error('CAREER_DENIED_CHILD '+method+' '+new Error().stack.split('\n').slice(2,11).join('\n'));return denied.apply(this,args);};}
@@ -335,7 +335,7 @@ const require=createRequire(appDir+'/package.json');
 // ponytail: sequential fixture routes use the actual Next helper in-process; production static-generation isolation is not verified.
 const DevServer=require('next/dist/server/dev/next-dev-server').default;
 DevServer.prototype.getStaticPathsWorker=function(){return{loadStaticPaths:require('next/dist/server/dev/static-paths-worker').loadStaticPaths,end(){}};};
-const target=path.join(runtime,'next');process.env.TUNGOS_R5_DIST_DIR=path.relative(appDir,target);
+const target=path.join(appDir,'.tungos-next');process.env.TUNGOS_R5_DIST_DIR=path.relative(appDir,target);
 const HotReloader=require('next/dist/server/dev/hot-reloader-webpack').default;
 HotReloader.prototype.clean=async function(){const actual=path.resolve(this.dir,this.config.distDir);if(actual!==target&&actual!==path.join(target,'dev'))throw Error('Unexpected clean target');};
 const app=require('next')({dev:true,dir:appDir,webpack:true,hostname:'127.0.0.1',port:15187,conf:{agentRules:false,devIndicators:false,distDir:path.relative(appDir,target),serverExternalPackages:['pg','playwright','pdfjs-dist'],experimental:{proxyClientMaxBodySize:'6mb'},webpack(config){config.cache=false;config.output.clean=false;return config;}}});

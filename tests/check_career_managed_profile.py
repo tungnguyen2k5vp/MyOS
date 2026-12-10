@@ -26,7 +26,7 @@ try:
     assert first['status']=='succeeded',first
     assert orchestrator.status(pid)['status']=='healthy'
     connection=http.client.HTTPConnection('127.0.0.1',15187,timeout=5);connection.request('GET','/api/health/live');response=connection.getresponse();assert response.status==200;health=json.loads(response.read());connection.close();assert health['status']=='ok'
-    run=runner.get(orchestrator.status(pid)['services'][0]['run_id']);output=Path(run['runtime_root'])/'next';assert output.is_dir()
+    run=runner.get(orchestrator.status(pid)['services'][0]['run_id']);output=Path(run['runtime_root'])/'application'/'.tungos-next';assert output.is_dir()
     assert orchestrator.stop(pid,background=False)['status']=='succeeded'
     second=orchestrator.start(pid,background=False);assert second['status']=='succeeded',second
     second_run=runner.get(orchestrator.status(pid)['services'][0]['run_id']);assert second_run['runtime_root']!=run['runtime_root']

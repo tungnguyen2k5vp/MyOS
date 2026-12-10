@@ -42,7 +42,12 @@ export_preview=edu.export(request)
 assert export_preview['dry_run'] and export_preview['preview']['manifest']['technicalFixture']
 export=edu.export({**request,'dry_run':False,'expected_preview_hash':export_preview['hash']})
 assert edu.exported(export['id'])==export_preview['preview']
+history=Education(data,workspace).exports(1,0)
+assert history['total']==1 and history['items'][0]['id']==export['id']
+assert set(history['items'][0])=={'id','target','hash','created_at'}
+assert edu.exports(1,1)['items']==[]
 edu.review(restored['id'],{**decision,'decision':'REJECTED'})
+assert edu.exports()['items'][0]['id']==export['id'], 'Historical metadata remains after review revocation'
 try:
     edu.exported(export['id'])
     raise AssertionError('Pack download was allowed after approval changed')

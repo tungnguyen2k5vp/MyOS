@@ -25,7 +25,6 @@
 <div id="shell" class="shell" hidden>
   <aside class="rail">
     <a class="brand" href="#overview"><img src="/favicon.svg" width="36" height="36" alt=""><span>TungOS<small>Không gian cá nhân</small></span></a>
-    <button id="menu" class="menu secondary" aria-expanded="false" aria-controls="navigation">Điều hướng</button>
     <nav id="navigation" aria-label="Điều hướng chính">
       <a href="#overview" data-page="overview"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Tổng quan</a>
       <a href="#projects" data-page="projects"><svg aria-hidden="true" class="nav-symbol" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v12H3z"/></svg>Dự án</a>
@@ -47,8 +46,13 @@
     <div class="rail-footer"><span class="connection-dot" aria-hidden="true"></span>Phiên trên máy này<button id="logout" class="quiet">Đăng xuất</button></div>
   </aside>
   <main id="main" tabindex="-1">
+    <div class="topbar">
+      <button id="menu" class="menu secondary" aria-expanded="false" aria-controls="navigation-drawer">Điều hướng</button>
+      <form id="global-search-form" class="global-search" role="search" aria-label="Tìm trong TungOS"><input id="global-query" type="search" required maxlength="200" aria-label="Từ khóa tìm trong TungOS" placeholder="Tìm trong TungOS…"><button class="secondary" type="submit">Tìm</button></form>
+      <a class="topbar-notifications" href="#notifications">Thông báo</a>
+    </div>
     <header class="page-header"><div><h1 id="page-title">Không gian làm việc</h1><p id="page-description">Dự án và công cụ của bạn, tại một nơi.</p></div><button id="scan" class="primary">Quét workspace</button></header>
-    <form id="global-search-form" class="toolbar global-search" role="search" aria-label="Tìm trong TungOS"><input id="global-query" type="search" required maxlength="200" aria-label="Từ khóa tìm trong TungOS" placeholder="Tìm dự án, ghi chú, repository…"><button class="secondary" type="submit">Tìm</button><label class="search-source"><input id="global-connected" type="checkbox"> Kèm tài liệu đã cấp quyền</label></form>
+    <label class="search-source" id="global-connected-field" hidden><input id="global-connected" type="checkbox"> Kèm tài liệu đã cấp quyền</label>
     <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
     <section id="preview" class="preview" aria-label="Xem trước kết quả quét" hidden></section>
     <div id="content" aria-busy="false"></div>

@@ -36,6 +36,22 @@ typography:
   data:
     fontFamily: 'Consolas, "Cascadia Mono", monospace'
     fontSize: "12px"
+  metadata:
+    fontSize: "11px"
+  supporting:
+    fontSize: "13px"
+  mobile-body:
+    fontSize: "16px"
+  app-title:
+    fontSize: "17px"
+  attention-count:
+    fontSize: "18px"
+  mobile-brand:
+    fontSize: "20px"
+  mobile-detail-title:
+    fontSize: "21px"
+  mobile-page-title:
+    fontSize: "25px"
 rounded:
   surface: "12px"
   control: "8px"
@@ -97,7 +113,7 @@ Monospace is reserved for paths, code and logs. Vietnamese prose and controls re
 
 Desktop uses a two-column shell with a (224px) sticky, viewport-height rail. Main content has (42px 44px 60px) padding and a maximum width of (1660px). At (1500px) and above, the rail becomes (240px) and horizontal main padding becomes (60px).
 
-At (1100px) and below the rail becomes (200px), main padding becomes (32px 25px 50px), project grouping is hidden and project detail facts stack. At (760px) and below, navigation becomes a top bar with an explicit toggle and a two-column expanded menu. The session footer and original Đăng xuất action are hidden while collapsed and appear beneath a top divider when the menu opens; the footer spans the full width. Main padding becomes (26px 18px 42px); search fills its own row, filters share the next row, and the result count occupies a separate row. Technology and grouping columns are hidden while project name, path and state remain. Tables retain horizontal scrolling where necessary.
+At (1100px) and below the rail becomes (200px), project grouping is hidden and detail facts stack. At (760px) and below, navigation opens in a native dialog with its own vertical scrolling. Four collapsible groups organize the existing routes. The dialog manages keyboard focus and Escape. Selecting a route closes it and moves focus to the content. The compact topbar exposes navigation, notifications and search through the existing command palette. Main padding is (14px 16px 32px). The full search field and connected-source option appear on the Search route. Tables retain horizontal scrolling within their own region when necessary. Mobile body text uses 16px, supporting content and field labels use 14px, compact control labels use 13px, and metadata has an 11px floor.
 
 Detail forms stack their controls on mobile. Buttons, inputs, selects and navigation links have a mobile minimum height of (44px); project name controls and the menu receive the same minimum. This is an implemented target-height rule, not a claim that every inline link has a 44px target.
 

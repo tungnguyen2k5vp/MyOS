@@ -476,6 +476,14 @@ class Education:
             if self._current_status(db, binding) != "APPROVED" or not review or review["decision"] != "APPROVED":
                 raise ValueError("EXPORT_REVIEW_OR_SOURCE_VERSION_CHANGED")
 
+    def exports(self, limit=20, offset=0):
+        if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 100 or not 0 <= offset < 2**63:
+            raise ValueError("INVALID_EXPORT_HISTORY_PAGE")
+        with self._db() as db:
+            total = db.execute("SELECT COUNT(*) FROM edu_exports").fetchone()[0]
+            rows = db.execute("SELECT id,target,hash,created_at FROM edu_exports ORDER BY created_at DESC,rowid DESC LIMIT ? OFFSET ?", (limit, offset)).fetchall()
+        return {"items": [dict(row) for row in rows], "total": total, "limit": limit, "offset": offset}
+
     def exported(self, identity):
         if not isinstance(identity, str) or not re.fullmatch(r"[a-f0-9]{64}", identity):
             raise ValueError("INVALID_EXPORT_ID")

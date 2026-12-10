@@ -36,11 +36,15 @@ def main():
 
     try:
         assert request("/api/education/items", authenticated=False)[0] == 403
+        assert request("/api/education/exports", authenticated=False)[0] == 403
         status, session, cookie = request("/api/session", {"pairing_secret": server.hub.pair_secret}, False)
         assert status == 200
         csrf = session["csrf"]
         assert request("/api/education/catalog")[0] == 200
         assert request("/api/education/sources")[1] == []
+        assert request("/api/education/exports")[1] == {"items": [], "total": 0, "limit": 20, "offset": 0}
+        for query in ("limit=0", "limit=101", "offset=-1", "limit=x", "offset=" + "9" * 40):
+            assert request("/api/education/exports?" + query)[0] == 400
         assert request("/api/education/items?limit=1&offset=0")[1] == []
         assert request("/api/education/items?limit=0")[0] == 400
         assert request("/api/education/sources", {"catalog_id": "unknown"})[0] == 400

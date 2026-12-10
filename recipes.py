@@ -37,11 +37,11 @@ REVIEW_HASHES = {
         "web/node_modules/react/jsx-dev-runtime.js": "486589120a962721c8281b5acec2f6d49e60ce5f9d908cc814ddfe71c6163ace"
     },
     "english": {
-        "package.json": "00871d37c49201449f1eb85c229734817c64a9683887f004c0f0e46d13f0e398",
-        "package-lock.json": "687269e64392a792c31c51ff89493320947a697f3b16a0bbcf90a432123e8be0",
+        "package.json": "9222c3f7ed8476335d7ed752ba3e13da2269f2ecac574bb41041f0c127679905",
+        "package-lock.json": "d77f5f8ad239663346e474a36bf6bab14fd7ab2756d90dedab265392f819c9eb",
         "tsconfig.json": "4b16690ade998f4370347699169d2df04dee18ec39bbaaf62fb1a8addcd7d7bc",
         "node_modules/typescript/bin/tsc": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0",
-        "vite.config.ts": "1e8aff593575fefb4a2a5207c3d7f446d96892ab7305836edc5416917c8139f5",
+        "vite.config.ts": "0bfd10a4c41692e103e3842ad71297e9e2d594823a843fb0e80972b972dbe4fb",
         "node_modules/vite/dist/node/index.js": "2b295e9da790eb9d1b02b167a4678bd9106253d97e07a75f774cd2f3b1930476",
         "node_modules/esbuild/lib/main.js": "ac0772cb9176e4dd1d896be746b82edff699103940c8535a286493cecb69bdee",
         "node_modules/@esbuild/win32-x64/esbuild.exe": "b868c8d988ffe76006c03c91f856312c312e42e2f3932a6bb56d7f4a1790c8b3",

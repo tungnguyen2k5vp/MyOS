@@ -650,6 +650,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise KeyError("Unknown education action.")
             elif path == "/api/education/export" and mutation:
                 result = education.export(body)
+            elif path == "/api/education/exports" and not mutation:
+                result = education.exports(int(query.get("limit", ["20"])[0]), int(query.get("offset", ["0"])[0]))
             elif len(parts) == 4 and parts[:3] == ["api", "education", "exports"] and not mutation:
                 result = education.exported(parts[3])
             elif path == "/api/education/import" and mutation:

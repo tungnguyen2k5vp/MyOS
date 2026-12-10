@@ -14,6 +14,7 @@ const root=path.resolve(__dirname,'..'),pw=require(path.join(root,'../EnglishFlo
     await route(name);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,width+':'+name);assert(await page.locator('#page-title').innerText());
    }
    await route('settings');
+   await page.getByText('Tạo bản sao lưu metadata',{exact:true}).click();
    const backupForm=page.locator('form').filter({has:page.getByRole('button',{name:'Tạo bản sao lưu',exact:true})});
    const includeExports=backupForm.getByRole('checkbox',{name:'Kèm tệp gói học liệu đã xuất'});
    assert.equal(await includeExports.isChecked(),false);
@@ -24,14 +25,35 @@ const root=path.resolve(__dirname,'..'),pw=require(path.join(root,'../EnglishFlo
    const backup=await (await backupResponse).json();
    assert.equal(backup.exports.included,width===390);
    assert.equal(Object.values(backup.integrity).filter(value=>value==='ok').length,3);
+   await page.getByText('Chi tiết bản sao lưu',{exact:true}).first().click();
    await page.getByText(backup.path,{exact:true}).waitFor();
-   await route('developer');await page.locator('#tool-kind').selectOption('json');await page.locator('#tool-text').fill('{"vi":"Việt"}');await page.getByRole('button',{name:'Xử lý local',exact:true}).click();await page.getByText('"vi": "Việt"',{exact:false}).waitFor();await page.screenshot({path:path.join(out,'tools-'+width+'.png'),fullPage:true});
-   await route('apps');await page.locator('.list-row').filter({has:page.getByRole('heading',{name:'EnglishFlow',exact:true})}).getByRole('button',{name:'Xem profile',exact:true}).click();await page.locator('#app-start-service').selectOption('frontend');const oldSelection=await page.locator('#app-start-service').elementHandle();await page.getByRole('button',{name:'Lưu cấu hình khởi động',exact:true}).click();await oldSelection.waitForElementState('hidden');await page.waitForFunction(()=>document.querySelector('#content').innerText.includes('Đã lưu:'));assert.equal(await page.locator('#app-start-service').inputValue(),'frontend');assert.equal((await page.evaluate(()=>api('/api/runs'))).length,0,'Saving an audited preference did not start a service');await page.getByRole('button',{name:'Xem kế hoạch khởi động',exact:true}).click();await page.getByRole('heading',{name:'Kiểm tra trước khi chạy',exact:true}).waitFor();await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'startup-wizard-'+width+'.png'),fullPage:true});
+   await route('developer');await page.getByRole('tab',{name:'Tiện ích',exact:true}).click();await page.locator('#tool-kind').selectOption('json');await page.locator('#tool-text').fill('{"vi":"Việt"}');await page.getByRole('button',{name:'Xử lý local',exact:true}).click();await page.getByText('"vi": "Việt"',{exact:false}).waitFor();await page.screenshot({path:path.join(out,'tools-'+width+'.png'),fullPage:true});
+   await route('apps');
+   const english=page.locator('.list-row').filter({has:page.getByRole('heading',{name:'EnglishFlow',exact:true})});
+   await english.getByRole('button',{name:'Xem profile',exact:true}).click();
+   const selection=page.locator('#app-start-service');
+   await selection.waitFor();
+   if(await selection.locator('option[value=frontend]').count()){
+    await selection.selectOption('frontend');const oldSelection=await selection.elementHandle();
+    await page.getByRole('button',{name:'Lưu cấu hình khởi động',exact:true}).click();
+    await oldSelection.waitForElementState('hidden');
+    await page.waitForFunction(()=>document.querySelector('#content').innerText.includes('Đã lưu:'));
+    assert.equal(await selection.inputValue(),'frontend');
+   }else assert(await page.getByRole('button',{name:'Lưu cấu hình khởi động',exact:true}).isDisabled(),'Unverified frontend must remain disabled');
+   assert.equal((await page.evaluate(()=>api('/api/runs'))).length,0,'Startup configuration did not start a service');
+   await page.getByRole('button',{name:'Xem kế hoạch khởi động',exact:true}).click();await page.getByRole('heading',{name:'Kiểm tra trước khi chạy',exact:true}).waitFor();await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(out,'startup-wizard-'+width+'.png'),fullPage:true});
    await route('education');assert.equal(await page.getByText(/batch mẫu 32 câu/).count(),0);
-   assert(await page.getByRole('columnheader',{name:'Quyền sử dụng',exact:true}).isVisible());
+   await page.locator('#education-tab-sources').click();
+   await page.getByRole('columnheader',{name:'Quyền sử dụng',exact:true}).waitFor();
    await page.locator('.source-table').screenshot({path:path.join(out,'education-rights-'+width+'.png')});
-   await page.getByRole('button',{name:'Xem và duyệt',exact:true}).first().click();await page.getByRole('heading',{name:'Nội dung chuẩn hoá',exact:true}).waitFor();assert(await page.getByRole('heading',{name:'Quyền và nguồn',exact:true}).count());await page.screenshot({path:path.join(out,'review-'+width+'.png'),fullPage:true});
-   const previous=await page.locator('#content h2').first().innerText();await page.locator('#main').focus();await page.keyboard.press('Alt+ArrowRight');await page.waitForFunction(value=>document.querySelector('#content h2').textContent!==value,previous);
+   await page.locator('#education-tab-queue').click();
+   await page.getByRole('button',{name:/^Xem và duyệt /}).first().click();
+   await page.getByRole('heading',{name:'Nội dung chuẩn hoá',exact:true}).waitFor();
+   assert.equal(await page.getByRole('heading',{name:'Nguồn và quyền sử dụng',exact:true,includeHidden:true}).count(),1);
+   await page.screenshot({path:path.join(out,'review-'+width+'.png'),fullPage:true});
+   const previous=await page.locator('#education-review-title').innerText();
+   await page.locator('#main').focus();await page.keyboard.press('Alt+ArrowRight');
+   await page.waitForFunction(value=>document.querySelector('#education-review-title')?.textContent!==value,previous);
    await route('search?q=fixture&entity_type=note&tag=fixture');await page.getByRole('button',{name:'Fixture ghi chú',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Fixture prompt',exact:true}).count(),0);
    const opener=page.getByRole('button',{name:'Lệnh nhanh · Ctrl+K',exact:true});await opener.focus();await page.keyboard.press('Control+k');await page.locator('dialog[open]').waitFor();await page.locator('#palette-query').fill('Fixture ghi chú');await page.getByRole('option',{name:/Fixture ghi chú/}).waitFor();await page.keyboard.press('ArrowDown');assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('role')),'option');await page.screenshot({path:path.join(out,'palette-'+width+'.png'),fullPage:true});await page.keyboard.press('Escape');assert.equal(await page.locator('dialog[open]').count(),0);assert.equal(await opener.evaluate(e=>e===document.activeElement),true);
    report.views.push({width,routes:17,toolkit:true,backupScopePersisted:true,reviewNavigation:true,semanticFilter:true,paletteKeyboardFocus:true,overflow:false});
@@ -42,7 +64,8 @@ const root=path.resolve(__dirname,'..'),pw=require(path.join(root,'../EnglishFlo
    await route(name);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'320:'+name);
    if(name==='education'){
-    assert(await page.getByRole('columnheader',{name:'Quyền sử dụng',exact:true}).isVisible());
+    await page.locator('#education-tab-sources').click();
+    await page.getByRole('columnheader',{name:'Quyền sử dụng',exact:true}).waitFor();
     assert(await page.locator('.source-table').evaluate(table=>table.scrollWidth<=table.parentElement.clientWidth));
    }
   }
